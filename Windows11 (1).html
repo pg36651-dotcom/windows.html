@@ -1,0 +1,1411 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI+Variable:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg: #202020;
+  --surface: #2d2d2d;
+  --surface-hover: #3a3a3a;
+  --card: #2b2b2b;
+  --text: #ffffff;
+  --text-secondary: #999;
+  --accent: #60cdff;
+  --accent-dark: #0078d4;
+  --taskbar: rgba(32,32,32,0.85);
+  --border: rgba(255,255,255,0.08);
+  --mica: rgba(44,44,44,0.92);
+  --radius: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.45);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  overflow: hidden; height: 100vh; width: 100vw; user-select: none; background: #000;
+}
+
+#desktop {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 120%, #1a3a5c 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 30% 80%, #0d47a1 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 70% 70%, #1565c0 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, #0d47a1 0%, transparent 80%),
+    linear-gradient(180deg, #0a1628 0%, #0d2137 40%, #102a43 100%);
+  z-index: 0;
+}
+#desktop::after {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 20% 85%, rgba(21,101,192,0.3) 0%, transparent 40%),
+    radial-gradient(circle at 80% 75%, rgba(13,71,161,0.25) 0%, transparent 35%),
+    radial-gradient(circle at 50% 95%, rgba(96,205,255,0.1) 0%, transparent 30%);
+  pointer-events: none;
+}
+
+#desktop-icons {
+  position: absolute; top: 16px; left: 16px;
+  display: flex; flex-direction: column; gap: 4px; z-index: 1;
+}
+.desktop-icon {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 76px; height: 76px; border-radius: 6px; cursor: pointer;
+  padding: 6px; transition: background 0.15s;
+}
+.desktop-icon:hover { background: rgba(255,255,255,0.08); }
+.desktop-icon:active { background: rgba(255,255,255,0.04); }
+.desktop-icon i { font-size: 28px; margin-bottom: 4px; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
+.desktop-icon span {
+  font-size: 11px; color: #fff; text-align: center;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8); line-height: 1.2; max-width: 70px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+#taskbar {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 48px;
+  background: var(--taskbar); backdrop-filter: blur(60px) saturate(150%);
+  border-top: 1px solid var(--border); z-index: 9999;
+  display: flex; align-items: center; justify-content: center; padding: 0 12px;
+}
+#taskbar-center { display: flex; align-items: center; gap: 2px; height: 100%; }
+.taskbar-btn {
+  width: 44px; height: 40px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; cursor: pointer; position: relative; transition: background 0.15s;
+  border: none; background: transparent; color: #fff; font-size: 18px;
+}
+.taskbar-btn:hover { background: rgba(255,255,255,0.08); }
+.taskbar-btn:active { background: rgba(255,255,255,0.04); }
+.taskbar-btn.active::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 3px; background: var(--accent); border-radius: 2px;
+}
+.taskbar-btn.has-window::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 6px; height: 3px; background: rgba(255,255,255,0.5); border-radius: 2px;
+}
+.taskbar-btn.active.has-window::after { width: 16px; background: var(--accent); }
+
+#taskbar-right {
+  position: absolute; right: 12px; display: flex; align-items: center; gap: 4px; height: 100%;
+}
+.tray-btn {
+  padding: 4px 8px; border-radius: 6px; cursor: pointer; color: #fff;
+  font-size: 12px; display: flex; align-items: center; gap: 6px;
+  transition: background 0.15s; background: transparent; border: none;
+}
+.tray-btn:hover { background: rgba(255,255,255,0.08); }
+#clock { font-size: 12px; text-align: right; line-height: 1.3; }
+
+#start-menu {
+  position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%) scale(0.92);
+  width: 640px; max-height: 700px; background: var(--mica);
+  backdrop-filter: blur(60px) saturate(180%);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow); z-index: 9998;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+#start-menu.open { opacity: 1; pointer-events: all; transform: translateX(-50%) scale(1); }
+#start-search {
+  margin: 20px 24px 12px; padding: 10px 16px 10px 40px;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  border-radius: 24px; color: #fff; font-size: 14px; outline: none;
+  font-family: inherit; transition: border 0.15s;
+}
+#start-search:focus { border-color: var(--accent); }
+#start-search-icon { position: absolute; top: 30px; left: 42px; color: var(--text-secondary); font-size: 14px; }
+.start-section { padding: 0 24px; margin-bottom: 8px; }
+.start-section-title {
+  font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.start-section-title button {
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 6px;
+  cursor: pointer; font-family: inherit; transition: background 0.15s;
+}
+.start-section-title button:hover { background: rgba(255,255,255,0.1); }
+#pinned-apps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin-bottom: 8px; }
+.pinned-app {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 12px 4px 8px; border-radius: 6px; cursor: pointer; transition: background 0.15s;
+}
+.pinned-app:hover { background: rgba(255,255,255,0.08); }
+.pinned-app i { font-size: 24px; margin-bottom: 6px; }
+.pinned-app span { font-size: 11px; color: #ddd; text-align: center; line-height: 1.2; }
+.start-divider { height: 1px; background: var(--border); margin: 8px 24px; }
+#recommended-apps { display: flex; flex-direction: column; gap: 2px; }
+.recommended-item {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+  border-radius: 6px; cursor: pointer; transition: background 0.15s;
+}
+.recommended-item:hover { background: rgba(255,255,255,0.08); }
+.recommended-item i { font-size: 20px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); border-radius: 6px; }
+.recommended-item .rec-info { display: flex; flex-direction: column; }
+.recommended-item .rec-name { font-size: 13px; color: #ddd; }
+.recommended-item .rec-detail { font-size: 11px; color: var(--text-secondary); }
+#start-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 24px; border-top: 1px solid var(--border); margin-top: auto;
+}
+#start-user { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+#start-user:hover { background: rgba(255,255,255,0.08); }
+#start-user .avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--accent-dark);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;
+}
+#start-user span { font-size: 13px; color: #ddd; }
+#power-btn {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; cursor: pointer; color: #ddd; font-size: 16px;
+  transition: background 0.15s; background: transparent; border: none;
+}
+#power-btn:hover { background: rgba(255,255,255,0.08); }
+
+.app-window {
+  position: fixed; background: var(--mica); backdrop-filter: blur(40px) saturate(150%);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5); z-index: 100;
+  display: flex; flex-direction: column; overflow: hidden;
+  min-width: 400px; min-height: 300px;
+  animation: windowOpen 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes windowOpen {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.app-window.closing { animation: windowClose 0.15s ease-in forwards; }
+@keyframes windowClose { to { opacity: 0; transform: scale(0.95) translateY(10px); } }
+.app-window.minimizing { animation: windowMin 0.2s ease-in forwards; }
+@keyframes windowMin { to { opacity: 0; transform: scale(0.8) translateY(100px); } }
+.app-window.maximized { border-radius: 0; }
+.window-titlebar {
+  height: 36px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px 0 12px; flex-shrink: 0;
+}
+.window-title { font-size: 12px; color: #ccc; display: flex; align-items: center; gap: 8px; }
+.window-title i { font-size: 14px; }
+.window-controls { display: flex; height: 100%; }
+.win-ctrl {
+  width: 46px; height: 100%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #999; font-size: 10px; border: none; background: transparent;
+  transition: background 0.1s, color 0.1s;
+}
+.win-ctrl:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.win-ctrl.close:hover { background: #c42b1c; color: #fff; }
+.window-body { flex: 1; overflow: auto; position: relative; }
+.resize-handle { position: absolute; bottom: 0; right: 0; width: 16px; height: 16px; cursor: nwse-resize; z-index: 10; }
+
+#context-menu {
+  position: fixed; background: var(--mica); backdrop-filter: blur(40px);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow); z-index: 99999; padding: 4px; min-width: 220px; display: none;
+}
+.ctx-item {
+  display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  border-radius: 4px; cursor: pointer; color: #ddd; font-size: 13px; transition: background 0.1s;
+}
+.ctx-item:hover { background: rgba(255,255,255,0.08); }
+.ctx-item i { width: 18px; text-align: center; color: #999; font-size: 14px; }
+.ctx-divider { height: 1px; background: var(--border); margin: 4px 8px; }
+
+#toast-container {
+  position: fixed; bottom: 60px; right: 16px; z-index: 99998;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--mica); backdrop-filter: blur(30px);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 20px; color: #ddd; font-size: 13px;
+  box-shadow: var(--shadow); animation: toastIn 0.3s ease-out;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.removing { animation: toastOut 0.3s ease-in forwards; }
+@keyframes toastIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes toastOut { to { opacity:0; transform:translateX(40px); } }
+
+.store-header {
+  display: flex; align-items: center; gap: 16px; padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.store-header i { font-size: 24px; color: var(--accent); }
+.store-header h2 { font-size: 18px; color: #fff; font-weight: 600; }
+.store-nav { display: flex; gap: 4px; padding: 12px 24px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.store-nav-btn {
+  padding: 6px 16px; border-radius: 20px; border: none; background: transparent;
+  color: #aaa; font-size: 13px; cursor: pointer; font-family: inherit; transition: background 0.15s, color 0.15s;
+}
+.store-nav-btn:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+.store-nav-btn.active { background: rgba(96,205,255,0.15); color: var(--accent); }
+.store-content { padding: 20px 24px; overflow-y: auto; height: calc(100% - 110px); }
+.store-category { margin-bottom: 28px; }
+.store-category h3 { font-size: 16px; color: #fff; margin-bottom: 14px; font-weight: 600; }
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.store-card {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px; cursor: pointer; transition: background 0.15s, transform 0.15s;
+}
+.store-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+.store-card-icon {
+  width: 48px; height: 48px; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px;
+}
+.store-card-name { font-size: 13px; color: #eee; font-weight: 500; margin-bottom: 4px; }
+.store-card-dev { font-size: 11px; color: #888; margin-bottom: 10px; }
+.store-card-rating { font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+.store-card-rating i { color: #f5c542; font-size: 10px; }
+.store-install-btn {
+  width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border);
+  background: rgba(96,205,255,0.1); color: var(--accent); font-size: 12px;
+  cursor: pointer; font-family: inherit; transition: background 0.15s; font-weight: 500;
+}
+.store-install-btn:hover { background: rgba(96,205,255,0.2); }
+.store-install-btn.installed { background: rgba(255,255,255,0.06); color: #888; cursor: default; }
+.store-install-btn.installing { background: rgba(255,255,255,0.06); color: var(--accent); cursor: default; }
+
+.store-detail { display: none; flex-direction: column; height: 100%; }
+.store-detail.visible { display: flex; }
+.store-detail-header { display: flex; gap: 24px; padding: 24px; border-bottom: 1px solid var(--border); }
+.store-detail-icon {
+  width: 80px; height: 80px; border-radius: 16px; display: flex;
+  align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0;
+}
+.store-detail-info { flex: 1; }
+.store-detail-info h2 { font-size: 22px; color: #fff; margin-bottom: 4px; }
+.store-detail-info .dev { font-size: 13px; color: #888; margin-bottom: 8px; }
+.store-detail-info .meta { font-size: 12px; color: #aaa; display: flex; gap: 16px; }
+.store-detail-body { flex: 1; overflow-y: auto; padding: 24px; }
+.store-detail-body p { font-size: 13px; color: #bbb; line-height: 1.7; margin-bottom: 16px; }
+.store-detail-install {
+  margin: 0 24px 24px; padding: 10px 32px; border-radius: 8px; border: none;
+  background: var(--accent-dark); color: #fff; font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: inherit; transition: background 0.15s; width: fit-content;
+}
+.store-detail-install:hover { background: #1a86d9; }
+.store-detail-install.installed { background: rgba(255,255,255,0.06); color: #888; cursor: default; }
+.store-detail-install.installing { background: rgba(255,255,255,0.06); color: var(--accent); cursor: default; }
+.back-btn {
+  background: none; border: none; color: var(--accent); font-size: 13px;
+  cursor: pointer; font-family: inherit; margin-bottom: 16px; display: flex; align-items: center; gap: 6px;
+}
+.back-btn:hover { text-decoration: underline; }
+
+.notepad-menu { display: flex; gap: 0; padding: 2px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.notepad-menu button {
+  padding: 4px 10px; border: none; background: transparent; color: #aaa;
+  cursor: pointer; border-radius: 4px; font-family: inherit; font-size: 12px;
+}
+.notepad-menu button:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+.notepad-textarea {
+  width: 100%; height: calc(100% - 34px); background: #1e1e1e; color: #d4d4d4;
+  border: none; padding: 12px 16px; font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 14px; resize: none; outline: none; line-height: 1.6;
+}
+.notepad-status {
+  height: 24px; background: rgba(255,255,255,0.03); border-top: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 12px; font-size: 11px; color: #777; justify-content: space-between;
+}
+
+.calc-display { padding: 20px 24px 16px; text-align: right; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border); }
+.calc-expression { font-size: 14px; color: #777; min-height: 20px; margin-bottom: 4px; }
+.calc-result { font-size: 42px; color: #fff; font-weight: 200; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; flex: 1; }
+.calc-btn {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; border: none; cursor: pointer;
+  font-family: inherit; transition: background 0.1s; border-radius: 4px;
+  background: rgba(255,255,255,0.06); color: #fff;
+}
+.calc-btn:hover { background: rgba(255,255,255,0.1); }
+.calc-btn:active { background: rgba(255,255,255,0.04); }
+.calc-btn.op { background: rgba(255,255,255,0.04); color: #ddd; }
+.calc-btn.op:hover { background: rgba(255,255,255,0.08); }
+.calc-btn.equals { background: var(--accent-dark); color: #fff; }
+.calc-btn.equals:hover { background: #1a86d9; }
+.calc-btn.top-row { background: rgba(255,255,255,0.03); color: #aaa; font-size: 15px; }
+.calc-btn.top-row:hover { background: rgba(255,255,255,0.06); }
+
+.settings-layout { display: flex; height: 100%; }
+.settings-sidebar { width: 240px; border-right: 1px solid var(--border); padding: 16px 8px; overflow-y: auto; flex-shrink: 0; }
+.settings-sidebar-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  border-radius: 6px; cursor: pointer; color: #ccc; font-size: 13px; transition: background 0.15s;
+}
+.settings-sidebar-item:hover { background: rgba(255,255,255,0.06); }
+.settings-sidebar-item.active { background: rgba(96,205,255,0.12); color: var(--accent); }
+.settings-sidebar-item i { width: 20px; text-align: center; font-size: 16px; }
+.settings-content { flex: 1; padding: 24px 32px; overflow-y: auto; }
+.settings-content h2 { font-size: 28px; color: #fff; font-weight: 600; margin-bottom: 24px; }
+.setting-card {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 20px; margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.setting-card-info h4 { font-size: 14px; color: #ddd; margin-bottom: 2px; }
+.setting-card-info p { font-size: 12px; color: #888; }
+.toggle-switch {
+  width: 44px; height: 22px; border-radius: 11px; background: rgba(255,255,255,0.15);
+  position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--accent-dark); }
+.toggle-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.2s;
+}
+.toggle-switch.on::after { transform: translateX(22px); }
+
+.explorer-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.explorer-nav-btn {
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: none; background: transparent; color: #888;
+  cursor: pointer; font-size: 12px; transition: background 0.15s;
+}
+.explorer-nav-btn:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+.explorer-path {
+  flex: 1; padding: 6px 12px; background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border); border-radius: 6px; color: #ccc; font-size: 13px; font-family: inherit;
+}
+.explorer-body { display: flex; height: calc(100% - 46px); }
+.explorer-sidebar { width: 200px; border-right: 1px solid var(--border); padding: 8px; overflow-y: auto; }
+.explorer-sidebar-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border-radius: 4px; cursor: pointer; color: #aaa; font-size: 12px; transition: background 0.15s;
+}
+.explorer-sidebar-item:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+.explorer-sidebar-item.active { background: rgba(96,205,255,0.1); color: var(--accent); }
+.explorer-sidebar-item i { width: 16px; text-align: center; }
+.explorer-files {
+  flex: 1; padding: 12px; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 4px; align-content: start;
+}
+.explorer-file {
+  display: flex; flex-direction: column; align-items: center; padding: 10px 6px 8px;
+  border-radius: 6px; cursor: pointer; transition: background 0.1s;
+}
+.explorer-file:hover { background: rgba(255,255,255,0.06); }
+.explorer-file i { font-size: 32px; margin-bottom: 6px; }
+.explorer-file span { font-size: 11px; color: #ccc; text-align: center; line-height: 1.2; word-break: break-all; }
+
+.paint-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.paint-color {
+  width: 24px; height: 24px; border-radius: 4px; cursor: pointer;
+  border: 2px solid transparent; transition: border 0.15s, transform 0.1s;
+}
+.paint-color:hover { transform: scale(1.15); }
+.paint-color.active { border-color: #fff; }
+.paint-tool {
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: none; background: transparent; color: #aaa;
+  cursor: pointer; font-size: 14px; transition: background 0.15s, color 0.15s;
+}
+.paint-tool:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+.paint-tool.active { background: rgba(96,205,255,0.15); color: var(--accent); }
+.paint-canvas-wrap { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #1a1a1a; }
+.paint-canvas-wrap canvas { background: #fff; cursor: crosshair; }
+.paint-size-slider {
+  width: 80px; height: 4px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,0.15); border-radius: 2px; outline: none;
+}
+.paint-size-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; cursor: pointer; }
+
+.weather-app { padding: 24px; height: 100%; overflow-y: auto; background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 100%); }
+.weather-main { text-align: center; margin-bottom: 24px; }
+.weather-temp { font-size: 72px; color: #fff; font-weight: 200; }
+.weather-desc { font-size: 16px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+.weather-icon { font-size: 48px; color: var(--accent); margin-bottom: 8px; }
+.weather-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.weather-detail-card { background: rgba(255,255,255,0.08); border-radius: 10px; padding: 16px; text-align: center; }
+.weather-detail-card .label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+.weather-detail-card .value { font-size: 20px; color: #fff; font-weight: 300; }
+.weather-forecast { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.forecast-day { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 8px; text-align: center; }
+.forecast-day .day { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+.forecast-day i { font-size: 18px; color: var(--accent); margin-bottom: 6px; }
+.forecast-day .temp { font-size: 14px; color: #fff; }
+
+.terminal-body {
+  background: #0c0c0c; color: #cccccc; font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 14px; padding: 12px 16px; height: 100%; overflow-y: auto; line-height: 1.5;
+}
+.terminal-line { white-space: pre-wrap; word-break: break-all; }
+.terminal-prompt { color: #6ec6ff; }
+.terminal-input-line { display: flex; }
+.terminal-input { background: transparent; border: none; color: #cccccc; font-family: inherit; font-size: inherit; outline: none; flex: 1; caret-color: #fff; }
+
+.photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px; padding: 4px; height: 100%; overflow-y: auto; }
+.photos-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: pointer; transition: opacity 0.15s; border-radius: 2px; }
+.photos-grid img:hover { opacity: 0.85; }
+
+.music-app { display: flex; flex-direction: column; height: 100%; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); }
+.music-art { flex: 1; display: flex; align-items: center; justify-content: center; }
+.music-art img { width: 200px; height: 200px; border-radius: 12px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+.music-info { text-align: center; padding: 0 24px; }
+.music-info .title { font-size: 18px; color: #fff; font-weight: 600; }
+.music-info .artist { font-size: 13px; color: #888; margin-top: 2px; }
+.music-progress { padding: 16px 24px 0; }
+.music-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; cursor: pointer; position: relative; }
+.music-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 35%; transition: width 0.3s; }
+.music-times { display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-top: 4px; }
+.music-controls { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 16px; }
+.music-ctrl { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; opacity: 0.8; transition: opacity 0.15s; }
+.music-ctrl:hover { opacity: 1; }
+.music-ctrl.play { font-size: 28px; opacity: 1; }
+
+/* === EDGE BROWSER STYLES === */
+.edge-toolbar {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+  border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15);
+}
+.edge-nav-btn {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: none; background: transparent; color: #888;
+  cursor: pointer; font-size: 12px; transition: background 0.15s, color 0.15s;
+}
+.edge-nav-btn:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+.edge-nav-btn:disabled { opacity: 0.3; cursor: default; }
+.edge-nav-btn:disabled:hover { background: transparent; color: #888; }
+.edge-url-bar {
+  flex: 1; padding: 6px 14px 6px 34px; background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border); border-radius: 20px; color: #ccc; font-size: 13px;
+  outline: none; font-family: inherit; transition: border 0.15s, background 0.15s;
+  position: relative;
+}
+.edge-url-bar:focus { border-color: var(--accent-dark); background: rgba(255,255,255,0.08); }
+.edge-url-wrap { flex: 1; position: relative; }
+.edge-url-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #4caf50; pointer-events: none; z-index: 1; }
+.edge-tabs {
+  display: flex; align-items: center; background: rgba(0,0,0,0.2);
+  padding: 6px 8px 0; gap: 2px;
+}
+.edge-tab {
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-bottom: none; border-radius: 8px 8px 0 0; cursor: pointer;
+  color: #aaa; font-size: 12px; max-width: 220px; min-width: 60px;
+  transition: background 0.15s;
+}
+.edge-tab.active { background: rgba(40,40,40,0.95); color: #eee; }
+.edge-tab:hover:not(.active) { background: rgba(255,255,255,0.06); }
+.edge-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.edge-tab .tab-close {
+  width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; font-size: 10px; color: #888; cursor: pointer; flex-shrink: 0;
+  transition: background 0.1s, color 0.1s;
+}
+.edge-tab .tab-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.edge-new-tab {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: none; background: transparent; color: #888;
+  cursor: pointer; font-size: 13px; transition: background 0.15s;
+}
+.edge-new-tab:hover { background: rgba(255,255,255,0.06); color: #ddd; }
+
+.edge-newtab-page {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #1a1a1a; padding: 40px;
+}
+.edge-search-big {
+  width: 100%; max-width: 600px; position: relative; margin-bottom: 32px;
+}
+.edge-search-big input {
+  width: 100%; padding: 14px 20px 14px 48px; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; color: #fff;
+  font-size: 15px; outline: none; font-family: inherit; transition: border 0.2s, box-shadow 0.2s;
+}
+.edge-search-big input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 2px rgba(0,120,212,0.2); }
+.edge-search-big i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #888; }
+.edge-quick-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.edge-quick-link {
+  width: 100px; height: 84px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 10px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; cursor: pointer; transition: background 0.15s, transform 0.15s;
+}
+.edge-quick-link:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+.edge-quick-link img { width: 32px; height: 32px; border-radius: 50%; }
+.edge-quick-link span { font-size: 11px; color: #aaa; }
+
+.edge-results-page { flex: 1; overflow-y: auto; background: #1a1a1a; padding: 20px 40px; }
+.edge-results-header { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.edge-results-header .result-count { font-size: 12px; color: #666; margin-bottom: 4px; }
+.edge-results-header .search-terms { font-size: 20px; color: #eee; font-weight: 300; }
+.edge-result-item { margin-bottom: 24px; max-width: 680px; cursor: pointer; }
+.edge-result-item:hover .edge-result-title { text-decoration: underline; }
+.edge-result-url { font-size: 13px; color: #4caf50; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+.edge-result-url img { width: 16px; height: 16px; border-radius: 50%; }
+.edge-result-title { font-size: 17px; color: #8ab4f8; margin-bottom: 4px; font-weight: 400; }
+.edge-result-desc { font-size: 13px; color: #aaa; line-height: 1.6; }
+.edge-result-desc b { color: #ccc; font-weight: 500; }
+.edge-related { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.edge-related-tag {
+  padding: 4px 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 16px; font-size: 12px; color: #888; cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.edge-related-tag:hover { background: rgba(255,255,255,0.08); color: #ddd; }
+.edge-loading {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #1a1a1a; gap: 16px;
+}
+.edge-loading-spinner {
+  width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: var(--accent-dark); border-radius: 50%;
+  animation: edgeSpin 0.8s linear infinite;
+}
+@keyframes edgeSpin { to { transform: rotate(360deg); } }
+.edge-loading span { color: #666; font-size: 13px; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div id="desktop"></div>
+<div id="desktop-icons"></div>
+<div id="windows-container"></div>
+
+<div id="start-menu">
+  <div style="position:relative;">
+    <i id="start-search-icon" class="fas fa-search"></i>
+    <input id="start-search" type="text" placeholder="Type here to search">
+  </div>
+  <div class="start-section">
+    <div class="start-section-title"><span>Pinned</span><button>All apps &rsaquo;</button></div>
+    <div id="pinned-apps"></div>
+  </div>
+  <div class="start-divider"></div>
+  <div class="start-section" style="flex:1; overflow-y:auto;">
+    <div class="start-section-title"><span>Recommended</span><button>More &rsaquo;</button></div>
+    <div id="recommended-apps"></div>
+  </div>
+  <div id="start-bottom">
+    <div id="start-user"><div class="avatar"><i class="fas fa-user"></i></div><span>User</span></div>
+    <button id="power-btn"><i class="fas fa-power-off"></i></button>
+  </div>
+</div>
+
+<div id="context-menu"></div>
+<div id="toast-container"></div>
+
+<div id="taskbar">
+  <div id="taskbar-center"></div>
+  <div id="taskbar-right">
+    <button class="tray-btn"><i class="fas fa-wifi" style="font-size:14px;"></i></button>
+    <button class="tray-btn"><i class="fas fa-volume-high" style="font-size:14px;"></i></button>
+    <button class="tray-btn" id="clock-btn"><div id="clock"></div></button>
+  </div>
+</div>
+
+<script>
+/* ==========================================
+   Windows 11 Simulator — Core Engine
+   ========================================== */
+const state = {
+  windows: [], nextZ: 100, nextWinId: 1, startOpen: false, activeWindowId: null,
+  installedApps: new Set(), installingApps: new Set(),
+};
+
+const systemApps = [
+  { id:'store', name:'Microsoft Store', icon:'fa-bag-shopping', color:'#0078d4', pinned:true },
+  { id:'explorer', name:'File Explorer', icon:'fa-folder', color:'#f5c542', pinned:true },
+  { id:'settings', name:'Settings', icon:'fa-gear', color:'#888', pinned:true },
+  { id:'notepad', name:'Notepad', icon:'fa-file-lines', color:'#4fc3f7', pinned:true },
+  { id:'calculator', name:'Calculator', icon:'fa-calculator', color:'#555', pinned:true },
+  { id:'terminal', name:'Terminal', icon:'fa-terminal', color:'#0c0c0c', pinned:true },
+  { id:'edge', name:'Microsoft Edge', icon:'fa-edge', color:'#0078d4', pinned:true },
+];
+
+const storeApps = [
+  { id:'weather', name:'Weather', icon:'fa-cloud-sun', color:'#4fc3f7', dev:'Microsoft Corporation', rating:4.5, cat:'Productivity', desc:'Get accurate weather forecasts, radar maps, and severe weather alerts.' },
+  { id:'photos', name:'Photos', icon:'fa-image', color:'#e91e63', dev:'Microsoft Corporation', rating:4.3, cat:'Media', desc:'Organize, edit, and share your photos and videos with AI-powered tools.' },
+  { id:'music', name:'Music Player', icon:'fa-music', color:'#9c27b0', dev:'Media Labs', rating:4.2, cat:'Entertainment', desc:'A beautiful music player with playlists, equalizer, and lyrics display.' },
+  { id:'paint', name:'Paint', icon:'fa-palette', color:'#ff9800', dev:'Microsoft Corporation', rating:4.0, cat:'Creativity', desc:'Express your creativity with digital painting tools, brushes, and shapes.' },
+  { id:'clock_app', name:'Clock', icon:'fa-clock', color:'#00bcd4', dev:'Microsoft Corporation', rating:4.4, cat:'Productivity', desc:'Timer, stopwatch, alarm, and world clock all in one app.' },
+  { id:'maps', name:'Maps', icon:'fa-map-location-dot', color:'#4caf50', dev:'Microsoft Corporation', rating:4.1, cat:'Navigation', desc:'Explore the world with detailed maps and turn-by-turn navigation.' },
+  { id:'camera', name:'Camera', icon:'fa-camera', color:'#607d8b', dev:'Microsoft Corporation', rating:3.9, cat:'Media', desc:'Capture photos and videos with filters, timers, and HDR mode.' },
+  { id:'news', name:'News', icon:'fa-newspaper', color:'#ff5722', dev:'Microsoft Corporation', rating:4.0, cat:'News', desc:'Stay informed with personalized news from trusted sources worldwide.' },
+  { id:'todo', name:'To Do', icon:'fa-list-check', color:'#2196f3', dev:'Microsoft Corporation', rating:4.6, cat:'Productivity', desc:'Organize your day with smart task management and reminders.' },
+  { id:'videos', name:'Movies & TV', icon:'fa-film', color:'#e040fb', dev:'Microsoft Corporation', rating:4.1, cat:'Entertainment', desc:'Watch movies, TV shows, and personal videos with 4K playback.' },
+  { id:'spotify', name:'Spotify', icon:'fa-spotify', color:'#1db954', dev:'Spotify AB', rating:4.7, cat:'Entertainment', desc:'Discover millions of songs, podcasts, and playlists.' },
+  { id:'discord', name:'Discord', icon:'fa-discord', color:'#5865f2', dev:'Discord Inc.', rating:4.5, cat:'Social', desc:'Chat, voice, and video platform for communities and friends.' },
+];
+
+const recommendedItems = [
+  { name:'Document.docx', detail:'Yesterday', icon:'fa-file-word', color:'#2b579a' },
+  { name:'Presentation.pptx', detail:'2 hours ago', icon:'fa-file-powerpoint', color:'#d24726' },
+  { name:'Spreadsheet.xlsx', detail:'Today', icon:'fa-file-excel', color:'#217346' },
+  { name:'Screenshot_2024.png', detail:'3 hours ago', icon:'fa-file-image', color:'#e91e63' },
+];
+
+const fileSystem = {
+  'Desktop': [{ name:'New Folder', icon:'fa-folder', color:'#f5c542', type:'folder' },{ name:'Notes.txt', icon:'fa-file-lines', color:'#4fc3f7', type:'file' }],
+  'Documents': [{ name:'Work', icon:'fa-folder', color:'#f5c542', type:'folder' },{ name:'Personal', icon:'fa-folder', color:'#f5c542', type:'folder' },{ name:'Report.docx', icon:'fa-file-word', color:'#2b579a', type:'file' },{ name:'Budget.xlsx', icon:'fa-file-excel', color:'#217346', type:'file' }],
+  'Downloads': [{ name:'setup.exe', icon:'fa-file', color:'#888', type:'file' },{ name:'image.png', icon:'fa-file-image', color:'#e91e63', type:'file' },{ name:'archive.zip', icon:'fa-file-zipper', color:'#ff9800', type:'file' }],
+  'Pictures': [{ name:'Screenshots', icon:'fa-folder', color:'#f5c542', type:'folder' },{ name:'Camera Roll', icon:'fa-folder', color:'#f5c542', type:'folder' },{ name:'wallpaper.jpg', icon:'fa-file-image', color:'#e91e63', type:'file' }],
+  'Music': [{ name:'Playlists', icon:'fa-folder', color:'#f5c542', type:'folder' },{ name:'track_01.mp3', icon:'fa-file-audio', color:'#9c27b0', type:'file' }],
+  'Videos': [{ name:'recording.mp4', icon:'fa-file-video', color:'#e040fb', type:'file' }],
+};
+
+/* ---- Utility ---- */
+function showToast(message, icon = 'fa-circle-info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<i class="fas ${icon}" style="color:var(--accent);"></i>${message}`;
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').innerHTML = `${now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}<br>${now.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}`;
+}
+setInterval(updateClock, 1000); updateClock();
+
+/* ---- Context Menu ---- */
+document.getElementById('desktop').addEventListener('contextmenu', e => {
+  e.preventDefault(); closeStartMenu();
+  const m = document.getElementById('context-menu');
+  m.innerHTML = `<div class="ctx-item" onclick="openApp('explorer');hideCtx()"><i class="fas fa-eye"></i>View</div>
+    <div class="ctx-item" onclick="hideCtx()"><i class="fas fa-arrows-rotate"></i>Refresh</div><div class="ctx-divider"></div>
+    <div class="ctx-item" onclick="hideCtx()"><i class="fas fa-paste"></i>Paste</div><div class="ctx-divider"></div>
+    <div class="ctx-item" onclick="openApp('settings');hideCtx()"><i class="fas fa-palette"></i>Personalize</div>
+    <div class="ctx-item" onclick="hideCtx()"><i class="fas fa-terminal"></i>Open in Terminal</div>`;
+  m.style.display = 'block';
+  m.style.left = Math.min(e.clientX, innerWidth - 240) + 'px';
+  m.style.top = Math.min(e.clientY, innerHeight - 300) + 'px';
+});
+function hideCtx() { document.getElementById('context-menu').style.display = 'none'; }
+document.addEventListener('click', e => { if (!e.target.closest('#context-menu')) hideCtx(); });
+
+/* ---- Start Menu ---- */
+function toggleStartMenu() { state.startOpen = !state.startOpen; document.getElementById('start-menu').classList.toggle('open', state.startOpen); }
+function closeStartMenu() { state.startOpen = false; document.getElementById('start-menu').classList.remove('open'); }
+
+/* ---- Desktop Icons ---- */
+function renderDesktopIcons() {
+  const c = document.getElementById('desktop-icons'); c.innerHTML = '';
+  const icons = [...systemApps.filter(a => a.pinned)];
+  storeApps.filter(a => state.installedApps.has(a.id)).forEach(a => { if (!icons.find(i => i.id === a.id)) icons.push(a); });
+  icons.forEach(app => {
+    const el = document.createElement('div'); el.className = 'desktop-icon';
+    el.ondblclick = () => openApp(app.id);
+    el.innerHTML = `<i class="fas ${app.icon}" style="color:${app.color};"></i><span>${app.name}</span>`;
+    c.appendChild(el);
+  });
+}
+function renderPinnedApps() {
+  const c = document.getElementById('pinned-apps'); c.innerHTML = '';
+  [...systemApps, ...storeApps.filter(a => state.installedApps.has(a.id))].slice(0,12).forEach(app => {
+    const el = document.createElement('div'); el.className = 'pinned-app';
+    el.onclick = () => { openApp(app.id); closeStartMenu(); };
+    el.innerHTML = `<i class="fas ${app.icon}" style="color:${app.color};"></i><span>${app.name}</span>`;
+    c.appendChild(el);
+  });
+}
+function renderRecommended() {
+  const c = document.getElementById('recommended-apps'); c.innerHTML = '';
+  recommendedItems.forEach(item => {
+    const el = document.createElement('div'); el.className = 'recommended-item';
+    el.innerHTML = `<i class="fas ${item.icon}" style="color:${item.color};"></i><div class="rec-info"><span class="rec-name">${item.name}</span><span class="rec-detail">${item.detail}</span></div>`;
+    c.appendChild(el);
+  });
+}
+
+/* ---- Taskbar ---- */
+function renderTaskbar() {
+  const center = document.getElementById('taskbar-center'); center.innerHTML = '';
+  const startBtn = document.createElement('button'); startBtn.className = 'taskbar-btn';
+  startBtn.innerHTML = '<i class="fab fa-windows"></i>'; startBtn.onclick = toggleStartMenu; center.appendChild(startBtn);
+  const searchBtn = document.createElement('button'); searchBtn.className = 'taskbar-btn';
+  searchBtn.innerHTML = '<i class="fas fa-search"></i>';
+  searchBtn.onclick = () => { toggleStartMenu(); setTimeout(() => document.getElementById('start-search').focus(), 200); };
+  center.appendChild(searchBtn);
+  const ids = ['explorer','edge','store','notepad','terminal'];
+  storeApps.filter(a => state.installedApps.has(a.id)).forEach(a => ids.push(a.id));
+  ids.forEach(id => {
+    const app = systemApps.find(a => a.id === id) || storeApps.find(a => a.id === id);
+    if (!app) return;
+    const btn = document.createElement('button'); btn.className = 'taskbar-btn'; btn.dataset.appId = id;
+    const hasWin = state.windows.some(w => w.appId === id);
+    const win = state.windows.find(w => w.appId === id && !w.minimized);
+    if (win && win.id === state.activeWindowId) btn.classList.add('active');
+    else if (hasWin) btn.classList.add('has-window');
+    btn.innerHTML = `<i class="fas ${app.icon}" style="color:${app.color};"></i>`;
+    btn.onclick = () => {
+      const existing = state.windows.filter(w => w.appId === id);
+      if (existing.length) {
+        const top = existing.reduce((a,b) => a.z > b.z ? a : b);
+        if (top.minimized) restoreWindow(top.id);
+        else if (top.id === state.activeWindowId) minimizeWindow(top.id);
+        else focusWindow(top.id);
+      } else openApp(id);
+    };
+    center.appendChild(btn);
+  });
+}
+
+/* ---- Window Management ---- */
+function createWindow(appId, title, icon, color, width, height, contentHTML) {
+  const id = state.nextWinId++;
+  const x = Math.max(40, (innerWidth - width) / 2 + (state.windows.length % 5) * 30);
+  const y = Math.max(20, (innerHeight - height - 48) / 2 + (state.windows.length % 5) * 25);
+  const win = { id, appId, title, icon, color, x, y, width, height, z: state.nextZ++, maximized: false, minimized: false, prevBounds: null };
+  state.windows.push(win);
+  const el = document.createElement('div'); el.className = 'app-window'; el.id = `window-${id}`;
+  el.style.cssText = `left:${x}px;top:${y}px;width:${width}px;height:${height}px;z-index:${win.z};`;
+  el.innerHTML = `<div class="window-titlebar" data-win-id="${id}">
+    <div class="window-title"><i class="fas ${icon}" style="color:${color};"></i>${title}</div>
+    <div class="window-controls">
+      <button class="win-ctrl minimize" onclick="minimizeWindow(${id})"><i class="fas fa-minus"></i></button>
+      <button class="win-ctrl maximize" onclick="toggleMaximize(${id})"><i class="far fa-square"></i></button>
+      <button class="win-ctrl close" onclick="closeWindow(${id})"><i class="fas fa-xmark"></i></button>
+    </div></div>
+    <div class="window-body" id="window-body-${id}">${contentHTML}</div>
+    <div class="resize-handle" data-win-id="${id}"></div>`;
+  document.getElementById('windows-container').appendChild(el);
+  focusWindow(id); setupWindowDrag(el, id); setupWindowResize(el, id);
+  el.addEventListener('mousedown', () => focusWindow(id)); renderTaskbar(); return id;
+}
+function focusWindow(id) {
+  const win = state.windows.find(w => w.id === id); if (!win) return;
+  win.z = state.nextZ++; win.minimized = false;
+  const el = document.getElementById(`window-${id}`);
+  if (el) { el.style.zIndex = win.z; el.style.display = ''; }
+  state.activeWindowId = id; renderTaskbar();
+}
+function minimizeWindow(id) {
+  const win = state.windows.find(w => w.id === id); if (!win) return; win.minimized = true;
+  const el = document.getElementById(`window-${id}`);
+  if (el) { el.classList.add('minimizing'); setTimeout(() => { el.style.display = 'none'; el.classList.remove('minimizing'); }, 200); }
+  state.activeWindowId = null; renderTaskbar();
+}
+function restoreWindow(id) {
+  const win = state.windows.find(w => w.id === id); if (!win) return; win.minimized = false;
+  const el = document.getElementById(`window-${id}`);
+  if (el) { el.style.display = ''; el.style.animation = 'windowOpen 0.25s cubic-bezier(0.16,1,0.3,1)'; }
+  focusWindow(id);
+}
+function closeWindow(id) {
+  const el = document.getElementById(`window-${id}`);
+  if (el) { el.classList.add('closing'); setTimeout(() => el.remove(), 150); }
+  state.windows = state.windows.filter(w => w.id !== id);
+  if (state.activeWindowId === id) state.activeWindowId = null; renderTaskbar();
+}
+function toggleMaximize(id) {
+  const win = state.windows.find(w => w.id === id); if (!win) return;
+  const el = document.getElementById(`window-${id}`); if (!el) return;
+  if (!win.maximized) {
+    win.prevBounds = { x:win.x, y:win.y, width:win.width, height:win.height };
+    win.x=0; win.y=0; win.width=innerWidth; win.height=innerHeight-48; win.maximized=true; el.classList.add('maximized');
+  } else {
+    const b = win.prevBounds||{x:100,y:50,width:800,height:500}; win.x=b.x; win.y=b.y; win.width=b.width; win.height=b.height;
+    win.maximized=false; el.classList.remove('maximized');
+  }
+  el.style.left=win.x+'px'; el.style.top=win.y+'px'; el.style.width=win.width+'px'; el.style.height=win.height+'px';
+}
+function setupWindowDrag(el, winId) {
+  const tb = el.querySelector('.window-titlebar'); let d=false,sx,sy,ox,oy;
+  tb.addEventListener('mousedown', e => {
+    if (e.target.closest('.window-controls')) return;
+    const w = state.windows.find(w => w.id === winId); if (w.maximized) return;
+    d=true; sx=e.clientX; sy=e.clientY; ox=w.x; oy=w.y; e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => { if (!d) return; const w = state.windows.find(w => w.id === winId); if (!w){d=false;return;} w.x=ox+e.clientX-sx; w.y=Math.max(0,oy+e.clientY-sy); el.style.left=w.x+'px'; el.style.top=w.y+'px'; });
+  document.addEventListener('mouseup', () => { d=false; });
+  tb.addEventListener('dblclick', e => { if (e.target.closest('.window-controls')) return; toggleMaximize(winId); });
+}
+function setupWindowResize(el, winId) {
+  const h = el.querySelector('.resize-handle'); let r=false,sx,sy,ow,oh;
+  h.addEventListener('mousedown', e => { const w = state.windows.find(w => w.id === winId); if (w.maximized) return; r=true; sx=e.clientX; sy=e.clientY; ow=w.width; oh=w.height; e.preventDefault(); e.stopPropagation(); });
+  document.addEventListener('mousemove', e => { if (!r) return; const w = state.windows.find(w => w.id === winId); if (!w){r=false;return;} w.width=Math.max(400,ow+e.clientX-sx); w.height=Math.max(300,oh+e.clientY-sy); el.style.width=w.width+'px'; el.style.height=w.height+'px'; });
+  document.addEventListener('mouseup', () => { r=false; });
+}
+
+/* ---- App Launcher ---- */
+function openApp(appId) {
+  closeStartMenu();
+  const sysApp = systemApps.find(a => a.id === appId);
+  const storeApp = storeApps.find(a => a.id === appId);
+  if (sysApp) { ({store:openStore,explorer:openExplorer,settings:openSettings,notepad:openNotepad,calculator:openCalculator,terminal:openTerminal,edge:openEdge})[appId](); }
+  else if (storeApp && state.installedApps.has(appId)) { ({weather:openWeather,photos:openPhotos,music:openMusicPlayer,paint:openPaint,clock_app:openClockApp,maps:openMapsApp,camera:openCameraApp,news:openNewsApp,todo:openTodoApp,videos:openVideosApp,spotify:openSpotifyApp,discord:openDiscordApp})[appId]?.(); }
+  else if (storeApp) showToast(`${storeApp.name} is not installed. Get it from the Store.`, 'fa-circle-exclamation');
+}
+
+/* ==========================================
+   MICROSOFT STORE
+   ========================================== */
+function openStore() {
+  const catList = [...new Set(storeApps.map(a => a.cat))];
+  let cardsHTML = storeApps.map(a => {
+    const installed = state.installedApps.has(a.id), installing = state.installingApps.has(a.id);
+    let cls='store-install-btn', txt='Get';
+    if (installed){cls+=' installed';txt='Open';} if(installing){cls+=' installing';txt='Installing...';}
+    return `<div class="store-card" onclick="showStoreDetail('${a.id}')">
+      <div class="store-card-icon" style="background:${a.color}20;color:${a.color};"><i class="fas ${a.icon}"></i></div>
+      <div class="store-card-name">${a.name}</div><div class="store-card-dev">${a.dev}</div>
+      <div class="store-card-rating"><i class="fas fa-star"></i> ${a.rating}</div>
+      <button class="${cls}" id="store-btn-${a.id}" onclick="event.stopPropagation();${installed?`openApp('${a.id}')`:`installApp('${a.id}')`}">${txt}</button></div>`;
+  }).join('');
+  const html = `<div class="store-listing">
+    <div class="store-header"><i class="fas fa-bag-shopping"></i><h2>Microsoft Store</h2></div>
+    <div class="store-nav"><button class="store-nav-btn active" onclick="filterStoreCat(this,'All')">All</button>${catList.map(c=>`<button class="store-nav-btn" onclick="filterStoreCat(this,'${c}')">${c}</button>`).join('')}</div>
+    <div class="store-content"><div class="store-category"><h3>Available Apps</h3><div class="store-grid" id="store-grid">${cardsHTML}</div></div></div>
+  </div><div class="store-detail" id="store-detail"><div class="store-detail-header" id="detail-header"></div><button class="store-detail-install" id="detail-install-btn"></button><div class="store-detail-body" id="detail-body"></div></div>`;
+  createWindow('store','Microsoft Store','fa-bag-shopping','#0078d4',850,580,html);
+}
+function filterStoreCat(btn, cat) {
+  btn.parentElement.querySelectorAll('.store-nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('store-grid')?.querySelectorAll('.store-card').forEach(card => {
+    const appId = card.querySelector('[id^="store-btn-"]').id.replace('store-btn-','');
+    card.style.display = cat === 'All' || storeApps.find(a=>a.id===appId)?.cat === cat ? '' : 'none';
+  });
+}
+function showStoreDetail(appId) {
+  const app = storeApps.find(a=>a.id===appId); if(!app) return;
+  const listing = document.querySelector('.store-listing'), detail = document.getElementById('store-detail');
+  if(!listing||!detail) return; listing.style.display='none'; detail.classList.add('visible');
+  const installed=state.installedApps.has(appId), installing=state.installingApps.has(appId);
+  let txt='Get',cls=''; if(installed){txt='Open';cls='installed';} if(installing){txt='Installing...';cls='installing';}
+  document.getElementById('detail-header').innerHTML=`<div class="store-detail-icon" style="background:${app.color}20;color:${app.color};"><i class="fas ${app.icon}"></i></div><div class="store-detail-info"><h2>${app.name}</h2><div class="dev">${app.dev}</div><div class="meta"><span><i class="fas fa-star" style="color:#f5c542;"></i> ${app.rating}</span><span>${app.cat}</span></div></div>`;
+  const db=document.getElementById('detail-install-btn'); db.className='store-detail-install '+cls; db.textContent=txt; db.onclick=()=>{if(installed)openApp(appId);else installApp(appId);};
+  document.getElementById('detail-body').innerHTML=`<button class="back-btn" onclick="hideStoreDetail()"><i class="fas fa-arrow-left"></i> Back</button><p>${app.desc}</p><p style="color:#666;font-size:12px;">Version 1.0.0 | ${(Math.random()*50+5).toFixed(1)} MB</p>`;
+}
+function hideStoreDetail() { document.querySelector('.store-listing').style.display=''; document.getElementById('store-detail').classList.remove('visible'); }
+function installApp(appId) {
+  if(state.installedApps.has(appId)||state.installingApps.has(appId)) return;
+  state.installingApps.add(appId); refreshStoreButtons(appId,true);
+  showToast(`Installing ${storeApps.find(a=>a.id===appId)?.name}...`,'fa-download');
+  setTimeout(()=>{
+    state.installingApps.delete(appId); state.installedApps.add(appId); refreshStoreButtons(appId,false,true);
+    renderDesktopIcons(); renderPinnedApps(); renderTaskbar();
+    showToast(`${storeApps.find(a=>a.id===appId)?.name} installed!`,'fa-circle-check');
+  }, 2000+Math.random()*1500);
+}
+function refreshStoreButtons(appId,installing,installed) {
+  const gb=document.getElementById(`store-btn-${appId}`), db=document.getElementById('detail-install-btn');
+  if(gb){if(installing){gb.className='store-install-btn installing';gb.textContent='Installing...';gb.onclick=e=>e.stopPropagation();}else if(installed){gb.className='store-install-btn installed';gb.textContent='Open';gb.onclick=e=>{e.stopPropagation();openApp(appId);};}}
+  if(db){if(installing){db.className='store-detail-install installing';db.textContent='Installing...';db.onclick=null;}else if(installed){db.className='store-detail-install installed';db.textContent='Open';db.onclick=()=>openApp(appId);}}
+}
+
+/* ==========================================
+   FILE EXPLORER
+   ========================================== */
+function openExplorer(path='Desktop') {
+  const folders=Object.keys(fileSystem);
+  const sidebarHTML=folders.map(f=>`<div class="explorer-sidebar-item ${f===path?'active':''}" onclick="navigateExplorer(this,'${f}')"><i class="fas ${f==='Desktop'?'fa-display':f==='Documents'?'fa-file-lines':f==='Downloads'?'fa-download':f==='Pictures'?'fa-image':f==='Music'?'fa-music':'fa-video'}" style="color:${f==='Desktop'?'#60cdff':f==='Documents'?'#4fc3f7':f==='Downloads'?'#4caf50':f==='Pictures'?'#e91e63':f==='Music'?'#9c27b0':'#e040fb'};"></i>${f}</div>`).join('');
+  const files=fileSystem[path]||[];
+  const filesHTML=files.map(f=>`<div class="explorer-file"><i class="fas ${f.icon}" style="color:${f.color};"></i><span>${f.name}</span></div>`).join('');
+  createWindow('explorer','File Explorer','fa-folder','#f5c542',800,500,
+    `<div class="explorer-toolbar"><button class="explorer-nav-btn"><i class="fas fa-arrow-left"></i></button><button class="explorer-nav-btn"><i class="fas fa-arrow-right"></i></button><button class="explorer-nav-btn"><i class="fas fa-arrow-up"></i></button><div class="explorer-path">C:\\Users\\User\\${path}</div></div><div class="explorer-body"><div class="explorer-sidebar">${sidebarHTML}</div><div class="explorer-files">${filesHTML}</div></div>`);
+}
+function navigateExplorer(el, path) {
+  const wb=el?.closest('.window-body'); if(!wb) return;
+  const files=fileSystem[path]||[];
+  wb.querySelector('.explorer-path').textContent=`C:\\Users\\User\\${path}`;
+  wb.querySelectorAll('.explorer-sidebar-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  wb.querySelector('.explorer-files').innerHTML=files.map(f=>`<div class="explorer-file"><i class="fas ${f.icon}" style="color:${f.color};"></i><span>${f.name}</span></div>`).join('')||'<div style="padding:20px;color:#666;font-size:13px;">This folder is empty</div>';
+}
+
+/* ==========================================
+   SETTINGS
+   ========================================== */
+function openSettings() {
+  const pages = {
+    system:`<h2>System</h2><div class="setting-card"><div class="setting-card-info"><h4>Display</h4><p>Brightness, night light, resolution</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Sound</h4><p>Volume, output, input devices</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Notifications</h4><p>Alerts from apps and system</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div><div class="setting-card"><div class="setting-card-info"><h4>Power & battery</h4><p>Sleep, battery usage, power mode</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    personal:`<h2>Personalization</h2><div class="setting-card"><div class="setting-card-info"><h4>Background</h4><p>Wallpaper, slideshow, solid color</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Colors</h4><p>Accent color, transparency effects</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div><div class="setting-card"><div class="setting-card-info"><h4>Taskbar</h4><p>Taskbar items, behaviors</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    about:`<h2>About</h2><div class="setting-card" style="flex-direction:column;align-items:flex-start;gap:12px;"><div style="display:flex;align-items:center;gap:16px;"><i class="fab fa-windows" style="font-size:48px;color:var(--accent);"></i><div><div style="font-size:20px;color:#fff;font-weight:600;">Windows 11 Pro</div><div style="font-size:12px;color:#888;">Version 23H2 (Build 22631.2861)</div></div></div><div style="font-size:13px;color:#aaa;line-height:1.8;">Device name: DESKTOP-WIN11<br>Processor: 13th Gen Intel Core i9-13900K<br>Installed RAM: 32.0 GB<br>System type: 64-bit operating system</div></div>`,
+    update:`<h2>Windows Update</h2><div class="setting-card" style="flex-direction:column;align-items:flex-start;gap:12px;"><div style="display:flex;align-items:center;gap:12px;"><i class="fas fa-circle-check" style="color:#4caf50;font-size:24px;"></i><div><div style="color:#fff;font-size:14px;">You're up to date</div><div style="color:#888;font-size:12px;">Last checked: Today</div></div></div><button style="padding:8px 24px;border-radius:6px;border:none;background:var(--accent-dark);color:#fff;font-size:13px;cursor:pointer;font-family:inherit;">Check for updates</button></div>`,
+    apps:`<h2>Apps</h2><div class="setting-card"><div class="setting-card-info"><h4>Installed apps</h4><p>${state.installedApps.size} store apps installed</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Default apps</h4><p>Set default apps for file types</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    network:`<h2>Network & internet</h2><div class="setting-card"><div class="setting-card-info"><h4>Wi-Fi</h4><p>Connected to HomeNetwork-5G</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div><div class="setting-card"><div class="setting-card-info"><h4>VPN</h4><p>No VPN connections</p></div><div class="toggle-switch" onclick="this.classList.toggle('on')"></div></div>`,
+    bluetooth:`<h2>Bluetooth & devices</h2><div class="setting-card"><div class="setting-card-info"><h4>Bluetooth</h4><p>Discoverable</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div><div class="setting-card"><div class="setting-card-info"><h4>Printers & scanners</h4><p>0 devices</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    privacy:`<h2>Privacy & security</h2><div class="setting-card"><div class="setting-card-info"><h4>Windows Security</h4><p>Virus & threat protection</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Find my device</h4><p>Locate your device if lost</p></div><div class="toggle-switch" onclick="this.classList.toggle('on')"></div></div>`,
+  };
+  const sideItems = [{k:'system',i:'fa-display',l:'System'},{k:'bluetooth',i:'fa-bluetooth-b',l:'Bluetooth & devices'},{k:'network',i:'fa-wifi',l:'Network & internet'},{k:'personal',i:'fa-palette',l:'Personalization'},{k:'apps',i:'fa-grip',l:'Apps'},{k:'privacy',i:'fa-shield-halved',l:'Privacy & security'},{k:'update',i:'fa-arrows-rotate',l:'Windows Update'},{k:'about',i:'fa-circle-info',l:'About'}];
+  const sideHTML = sideItems.map((s,i)=>`<div class="settings-sidebar-item ${i===0?'active':''}" onclick="showSettingsPage(this,'${s.k}')"><i class="fas ${s.i}"></i>${s.l}</div>`).join('');
+  createWindow('settings','Settings','fa-gear','#888',880,550,
+    `<div class="settings-layout"><div class="settings-sidebar">${sideHTML}</div><div class="settings-content" id="settings-page">${pages.system}</div></div>`);
+}
+function showSettingsPage(el, page) {
+  const pages = {
+    system:`<h2>System</h2><div class="setting-card"><div class="setting-card-info"><h4>Display</h4><p>Brightness, night light, resolution</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Sound</h4><p>Volume, output, input devices</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Notifications</h4><p>Alerts from apps and system</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div><div class="setting-card"><div class="setting-card-info"><h4>Power & battery</h4><p>Sleep, battery usage, power mode</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    personal:`<h2>Personalization</h2><div class="setting-card"><div class="setting-card-info"><h4>Background</h4><p>Wallpaper, slideshow, solid color</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div><div class="setting-card"><div class="setting-card-info"><h4>Colors</h4><p>Accent color, transparency effects</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div><div class="setting-card"><div class="setting-card-info"><h4>Taskbar</h4><p>Taskbar items, behaviors</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    about:`<h2>About</h2><div class="setting-card" style="flex-direction:column;align-items:flex-start;gap:12px;"><div style="display:flex;align-items:center;gap:16px;"><i class="fab fa-windows" style="font-size:48px;color:var(--accent);"></i><div><div style="font-size:20px;color:#fff;font-weight:600;">Windows 11 Pro</div><div style="font-size:12px;color:#888;">Version 23H2 (Build 22631.2861)</div></div></div><div style="font-size:13px;color:#aaa;line-height:1.8;">Device name: DESKTOP-WIN11<br>Processor: 13th Gen Intel Core i9-13900K<br>Installed RAM: 32.0 GB</div></div>`,
+    update:`<h2>Windows Update</h2><div class="setting-card" style="flex-direction:column;align-items:flex-start;gap:12px;"><div style="display:flex;align-items:center;gap:12px;"><i class="fas fa-circle-check" style="color:#4caf50;font-size:24px;"></i><div><div style="color:#fff;font-size:14px;">You're up to date</div></div></div></div>`,
+    apps:`<h2>Apps</h2><div class="setting-card"><div class="setting-card-info"><h4>Installed apps</h4><p>${state.installedApps.size} store apps</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+    network:`<h2>Network & internet</h2><div class="setting-card"><div class="setting-card-info"><h4>Wi-Fi</h4><p>Connected to HomeNetwork-5G</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>`,
+    bluetooth:`<h2>Bluetooth & devices</h2><div class="setting-card"><div class="setting-card-info"><h4>Bluetooth</h4><p>Discoverable</p></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>`,
+    privacy:`<h2>Privacy & security</h2><div class="setting-card"><div class="setting-card-info"><h4>Windows Security</h4><p>Virus & threat protection</p></div><i class="fas fa-chevron-right" style="color:#666;"></i></div>`,
+  };
+  el.closest('.settings-sidebar').querySelectorAll('.settings-sidebar-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  el.closest('.settings-layout').querySelector('.settings-content').innerHTML = pages[page]||`<h2>${page}</h2>`;
+}
+
+/* ==========================================
+   NOTEPAD
+   ========================================== */
+function openNotepad() {
+  const wid = createWindow('notepad','Untitled - Notepad','fa-file-lines','#4fc3f7',700,500,
+    `<div class="notepad-menu"><button>File</button><button>Edit</button><button>View</button></div>
+    <textarea class="notepad-textarea" placeholder="Start typing..." spellcheck="false"></textarea>
+    <div class="notepad-status"><span>Ln 1, Col 1</span><span>UTF-8</span></div>`);
+  const body=document.getElementById(`window-body-${wid}`), ta=body.querySelector('.notepad-textarea'), st=body.querySelector('.notepad-status span');
+  const update=()=>{const l=ta.value.substr(0,ta.selectionStart).split('\n');st.textContent=`Ln ${l.length}, Col ${l[l.length-1].length+1}`;};
+  ta.addEventListener('input',update); ta.addEventListener('click',update);
+}
+
+/* ==========================================
+   CALCULATOR
+   ========================================== */
+function openCalculator() {
+  const btns=[['%','CE','C','⌫'],['1/x','x²','√','÷'],['7','8','9','×'],['4','5','6','−'],['1','2','3','+'],['±','0','.','=']];
+  let h=''; btns.forEach(r=>r.forEach(b=>{let c='calc-btn';if(r===btns[0])c+=' top-row';if(['÷','×','−','+'].includes(b))c+=' op';if(b==='=')c+=' equals';h+=`<button class="${c}" onclick="calcInput('${b}')">${b}</button>`;}));
+  createWindow('calculator','Calculator','fa-calculator','#555',340,500,
+    `<div class="calc-display"><div class="calc-expression" id="calc-expr"></div><div class="calc-result" id="calc-result">0</div></div><div class="calc-grid">${h}</div>`);
+}
+const calc={current:'0',expression:'',newNumber:true,operator:null,prev:null};
+function calcInput(v){
+  const d=document.getElementById('calc-result'),e=document.getElementById('calc-expr'); if(!d)return;
+  if(v>='0'&&v<='9'){if(calc.newNumber){calc.current=v;calc.newNumber=false;}else calc.current=calc.current==='0'?v:calc.current+v;}
+  else if(v==='.'){if(calc.newNumber){calc.current='0.';calc.newNumber=false;}else if(!calc.current.includes('.'))calc.current+='.';}
+  else if(v==='⌫')calc.current=calc.current.length>1?calc.current.slice(0,-1):'0';
+  else if(v==='C'){calc.current='0';calc.expression='';calc.operator=null;calc.prev=null;calc.newNumber=true;}
+  else if(v==='CE'){calc.current='0';calc.newNumber=true;}
+  else if(v==='±')calc.current=String(-parseFloat(calc.current));
+  else if(v==='x²'){calc.expression=`sqr(${calc.current})`;calc.current=String(Math.pow(parseFloat(calc.current),2));calc.newNumber=true;}
+  else if(v==='√'){calc.expression=`√(${calc.current})`;calc.current=String(Math.sqrt(parseFloat(calc.current)));calc.newNumber=true;}
+  else if(v==='1/x'){calc.expression=`1/(${calc.current})`;calc.current=String(1/parseFloat(calc.current));calc.newNumber=true;}
+  else if(v==='%'){calc.current=String(parseFloat(calc.current)/100);calc.newNumber=true;}
+  else if(['+','−','×','÷'].includes(v)){if(calc.operator&&!calc.newNumber)calcExec();calc.prev=parseFloat(calc.current);calc.operator=v;calc.expression=calc.current+' '+v;calc.newNumber=true;}
+  else if(v==='='){if(calc.operator){calc.expression=calc.prev+' '+calc.operator+' '+calc.current+' =';calcExec();calc.operator=null;}calc.newNumber=true;}
+  d.textContent=calc.current.length>16?parseFloat(calc.current).toPrecision(12):calc.current; if(e)e.textContent=calc.expression;
+}
+function calcExec(){const a=calc.prev,b=parseFloat(calc.current);let r;switch(calc.operator){case'+':r=a+b;break;case'−':r=a-b;break;case'×':r=a*b;break;case'÷':r=b!==0?a/b:'Error';break;}calc.current=String(r);calc.prev=r;}
+
+/* ==========================================
+   TERMINAL
+   ========================================== */
+function openTerminal() {
+  const wid=createWindow('terminal','Terminal','fa-terminal','#0c0c0c',750,450,
+    `<div class="terminal-body" onclick="this.querySelector('input:last-of-type')?.focus()">
+      <div class="terminal-line" style="color:#6ec6ff;">Windows PowerShell</div>
+      <div class="terminal-line" style="color:#888;">Copyright (C) Microsoft Corporation.</div><div class="terminal-line">&nbsp;</div>
+      <div class="terminal-input-line"><span class="terminal-prompt">PS C:\\Users\\User&gt; </span><input class="terminal-input" type="text" autofocus onkeydown="handleTerm(event,this)"></div></div>`);
+  setTimeout(()=>document.querySelector('.terminal-input:last-of-type')?.focus(),100);
+}
+function handleTerm(e,input){
+  if(e.key!=='Enter')return;const cmd=input.value.trim(),body=input.closest('.terminal-body');input.disabled=true;
+  let o='';const l=cmd.toLowerCase();
+  if(l==='help')o='Commands: help, cls, echo, dir, date, time, whoami, hostname, ver, ipconfig, systeminfo';
+  else if(l==='cls'){body.innerHTML='';addTermLine(body);return;}
+  else if(l.startsWith('echo '))o=cmd.slice(5);
+  else if(l==='dir')o=' Directory of C:\\Users\\User\n\n  <DIR>  Desktop\n  <DIR>  Documents\n  <DIR>  Downloads\n  <DIR>  Pictures';
+  else if(l==='date')o=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  else if(l==='time')o=new Date().toLocaleTimeString();
+  else if(l==='whoami')o='desktop-win11\\user';
+  else if(l==='hostname')o='DESKTOP-WIN11';
+  else if(l==='ver')o='Microsoft Windows [Version 10.0.22631.2861]';
+  else if(l==='ipconfig')o='Windows IP Configuration\n\nEthernet adapter:\n   IPv4 Address: 192.168.1.105\n   Subnet Mask: 255.255.255.0\n   Default Gateway: 192.168.1.1';
+  else if(l==='systeminfo')o='Host Name: DESKTOP-WIN11\nOS: Windows 11 Pro\nVersion: 10.0.22631\nRAM: 32,768 MB';
+  else if(cmd)o=`'${cmd.split(' ')[0]}' is not recognized as a command.`;
+  if(o){const el=document.createElement('div');el.className='terminal-line';el.style.whiteSpace='pre-wrap';el.textContent=o;body.insertBefore(el,body.lastElementChild);}
+  addTermLine(body);
+}
+function addTermLine(body){const l=document.createElement('div');l.className='terminal-input-line';l.innerHTML=`<span class="terminal-prompt">PS C:\\Users\\User&gt; </span><input class="terminal-input" type="text" onkeydown="handleTerm(event,this)">`;body.appendChild(l);l.querySelector('input').focus();}
+
+/* ==========================================
+   MICROSOFT EDGE (FULLY WORKING SEARCH)
+   ========================================== */
+
+// Per-window Edge state
+const edgeStates = new Map();
+
+function openEdge() {
+  const wid = state.nextWinId;
+  const es = { history: [], historyIndex: -1, currentView: 'newtab', currentQuery: '' };
+  edgeStates.set(wid, es);
+
+  const quickLinks = [
+    {name:'YouTube',seed:'yt',color:'#ff0000'},
+    {name:'GitHub',seed:'gh',color:'#333'},
+    {name:'Reddit',seed:'rd',color:'#ff4500'},
+    {name:'Twitter',seed:'tw',color:'#1da1f2'},
+    {name:'Wikipedia',seed:'wk',color:'#666'},
+    {name:'Amazon',seed:'az',color:'#ff9900'},
+  ];
+  const quickHTML = quickLinks.map(ql =>
+    `<div class="edge-quick-link" onclick="edgeSearch('${ql.name.toLowerCase()}',${wid})">
+      <img src="https://picsum.photos/seed/${ql.seed}/32/32.jpg" alt="">
+      <span>${ql.name}</span>
+    </div>`
+  ).join('');
+
+  const html = `
+    <div style="display:flex;flex-direction:column;height:100%;">
+      <div class="edge-tabs">
+        <div class="edge-tab active" id="edge-tab-${wid}"><span>New Tab</span><div class="tab-close" onclick="closeWindow(${wid})"><i class="fas fa-xmark"></i></div></div>
+        <button class="edge-new-tab"><i class="fas fa-plus"></i></button>
+      </div>
+      <div class="edge-toolbar">
+        <button class="edge-nav-btn" id="edge-back-${wid}" disabled onclick="edgeBack(${wid})"><i class="fas fa-arrow-left"></i></button>
+        <button class="edge-nav-btn" id="edge-fwd-${wid}" disabled onclick="edgeFwd(${wid})"><i class="fas fa-arrow-right"></i></button>
+        <button class="edge-nav-btn" onclick="edgeReload(${wid})"><i class="fas fa-rotate-right"></i></button>
+        <div class="edge-url-wrap">
+          <i class="fas fa-lock edge-url-icon" id="edge-lock-${wid}"></i>
+          <input class="edge-url-bar" id="edge-url-${wid}" value="" placeholder="Search with Bing or enter address"
+            onkeydown="if(event.key==='Enter')edgeNavigate(this.value,${wid})" onfocus="this.select()">
+        </div>
+        <button class="edge-nav-btn"><i class="fas fa-star"></i></button>
+        <button class="edge-nav-btn"><i class="fas fa-ellipsis"></i></button>
+      </div>
+      <div id="edge-content-${wid}" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+        <div class="edge-newtab-page">
+          <div style="font-size:36px;font-weight:200;color:#fff;margin-bottom:28px;">Microsoft Bing</div>
+          <div class="edge-search-big">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search the web" id="edge-big-search-${wid}"
+              onkeydown="if(event.key==='Enter'){edgeSearch(this.value,${wid});}" autofocus>
+          </div>
+          <div class="edge-quick-links">${quickHTML}</div>
+        </div>
+      </div>
+    </div>`;
+  createWindow('edge', 'New Tab - Microsoft Edge', 'fa-edge', '#0078d4', 920, 620, html);
+  setTimeout(() => document.getElementById(`edge-big-search-${wid}`)?.focus(), 150);
+}
+
+function edgeSearch(query, wid) {
+  if (!query || !query.trim()) return;
+  query = query.trim();
+  edgeNavigate(query, wid);
+}
+
+function edgeNavigate(input, wid) {
+  if (!input || !input.trim()) return;
+  const es = edgeStates.get(wid);
+  if (!es) return;
+
+  // Trim history forward if we're in the middle
+  if (es.historyIndex < es.history.length - 1) {
+    es.history = es.history.slice(0, es.historyIndex + 1);
+  }
+
+  const query = input.trim();
+  es.history.push(query);
+  es.historyIndex = es.history.length - 1;
+  es.currentQuery = query;
+
+  // Show loading
+  const content = document.getElementById(`edge-content-${wid}`);
+  if (!content) return;
+
+  content.innerHTML = `<div class="edge-loading"><div class="edge-loading-spinner"></div><span>Loading...</span></div>`;
+
+  // Update URL bar
+  const urlBar = document.getElementById(`edge-url-${wid}`);
+  if (urlBar) urlBar.value = query;
+
+  // Update tab title
+  const tab = document.getElementById(`edge-tab-${wid}`);
+  if (tab) tab.querySelector('span').textContent = query.length > 25 ? query.slice(0, 25) + '...' : query;
+
+  // Update window title
+  const win = state.windows.find(w => w.id === wid);
+  if (win) win.title = `${query} - Microsoft Edge`;
+  const titleEl = document.querySelector(`#window-${wid} .window-title`);
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-edge" style="color:#0078d4;"></i>${query} - Microsoft Edge`;
+
+  // Update nav buttons
+  updateEdgeNav(wid);
+
+  // Simulate load delay then show results
+  setTimeout(() => {
+    if (!document.getElementById(`edge-content-${wid}`)) return;
+    es.currentView = 'results';
+    const lockIcon = document.getElementById(`edge-lock-${wid}`);
+    if (lockIcon) { lockIcon.className = 'fas fa-globe edge-url-icon'; lockIcon.style.color = '#888'; }
+    renderEdgeResults(query, wid);
+  }, 600 + Math.random() * 400);
+}
+
+function renderEdgeResults(query, wid) {
+  const content = document.getElementById(`edge-content-${wid}`);
+  if (!content) return;
+
+  const q = query.toLowerCase();
+  const results = generateSearchResults(q);
+  const related = generateRelatedSearches(q);
+
+  const resultItems = results.map(r =>
+    `<div class="edge-result-item" onclick="edgeNavigate('${r.url}',${wid})">
+      <div class="edge-result-url"><img src="https://picsum.photos/seed/${r.seed}/16/16.jpg" alt="">${r.displayUrl}</div>
+      <div class="edge-result-title">${r.title}</div>
+      <div class="edge-result-desc">${r.desc}</div>
+    </div>`
+  ).join('');
+
+  const relatedHTML = related.map(t =>
+    `<div class="edge-related-tag" onclick="edgeSearch('${t}',${wid})">${t}</div>`
+  ).join('');
+
+  content.innerHTML = `<div class="edge-results-page">
+    <div class="edge-results-header">
+      <div class="result-count">About ${(Math.floor(Math.random()*900)+100).toLocaleString()},000 results</div>
+      <div class="search-terms">${query}</div>
+    </div>
+    ${resultItems}
+    <div style="margin-top:16px;margin-bottom:32px;">
+      <div style="font-size:14px;color:#888;margin-bottom:10px;">People also search</div>
+      <div class="edge-related">${relatedHTML}</div>
+    </div>
+  </div>`;
+}
+
+function generateSearchResults(q) {
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const qCap = cap(q);
+
+  // Build contextual results based on query keywords
+  const results = [];
+
+  // Wikipedia-style result
+  results.push({
+    title: `${qCap} - Wikipedia`,
+    displayUrl: `en.wikipedia.org › wiki › ${q.replace(/\s+/g,'_')}`,
+    desc: `<b>${qCap}</b> is a widely recognized topic with extensive coverage across multiple domains. This article provides a comprehensive overview including history, key concepts, notable developments, and current significance in the modern world.`,
+    seed: 'wiki' + q.length, url: q
+  });
+
+  // News result
+  results.push({
+    title: `Latest News and Updates on ${qCap} - 2024`,
+    displayUrl: `www.cnn.com › ${q.replace(/\s+/g,'-')}`,
+    desc: `Stay up to date with the latest developments about <b>${q}</b>. Breaking news, analysis, expert opinions, and in-depth coverage from leading journalists and industry specialists.`,
+    seed: 'news' + q.length, url: q + ' news'
+  });
+
+  // Official/overview result
+  results.push({
+    title: `${qCap}: Everything You Need to Know - Complete Guide`,
+    displayUrl: `www.britannica.com › topic › ${q.replace(/\s+/g,'-')}`,
+    desc: `The definitive guide to <b>${q}</b>. Explore detailed information, expert analysis, historical context, and practical insights. Trusted by millions of researchers and curious minds worldwide.`,
+    seed: 'brit' + q.length, url: q + ' guide'
+  });
+
+  // Tech-related (if query hints at tech)
+  if (['code','programming','python','javascript','react','ai','game','software','app','computer','tech','developer','html','css','api','database','linux','windows','android','ios','machine learning','algorithm'].some(k => q.includes(k))) {
+    results.push({
+      title: `${qCap} Tutorial - Learn Step by Step | freeCodeCamp`,
+      displayUrl: `www.freecodecamp.org › news › ${q.replace(/\s+/g,'-')}`,
+      desc: `Learn <b>${q}</b> from scratch with this comprehensive tutorial. Includes hands-on examples, best practices, common pitfalls, and real-world projects to build your skills.`,
+      seed: 'fcc' + q.length, url: q + ' tutorial'
+    });
+    results.push({
+      title: `${qCap} Documentation - Official Reference`,
+      displayUrl: `developer.mozilla.org › docs › ${q.replace(/\s+/g,'-')}`,
+      desc: `Official documentation for <b>${q}</b>. Complete API reference, getting started guides, advanced topics, troubleshooting, and community-contributed examples.`,
+      seed: 'mdn' + q.length, url: q + ' docs'
+    });
+  } else {
+    results.push({
+      title: `${qCap} Explained: A Beginner's Introduction`,
+      displayUrl: `www.investopedia.com › terms › ${q.replace(/\s+/g,'-')}`,
+      desc: `A clear, beginner-friendly explanation of <b>${q}</b>. Understand the fundamentals, learn how it works, and discover why it matters in today's world. Simple language, real examples.`,
+      seed: 'invest' + q.length, url: q + ' explained'
+    });
+    results.push({
+      title: `What is ${qCap}? Definition, Meaning & Examples`,
+      displayUrl: `www.merriam-webster.com › dictionary › ${q.replace(/\s+/g,'-')}`,
+      desc: `Find the definition, etymology, pronunciation, and usage examples of <b>${q}</b>. Trusted dictionary reference with expert linguistic analysis and historical context.`,
+      seed: 'mw' + q.length, url: q + ' definition'
+    });
+  }
+
+  // Reddit/Discussion result
+  results.push({
+    title: `r/${q.replace(/\s+/g,'')} - Discussion, Tips & Community`,
+    displayUrl: `www.reddit.com › r › ${q.replace(/\s+/g,'')}`,
+    desc: `Join the <b>${q}</b> community on Reddit. Share your thoughts, ask questions, discover tips and tricks, and connect with thousands of enthusiasts and experts from around the world.`,
+    seed: 'reddit' + q.length, url: q + ' reddit'
+  });
+
+  // Video result
+  results.push({
+    title: `${qCap} - YouTube`,
+    displayUrl: `www.youtube.com › results › search_query=${encodeURIComponent(q)}`,
+    desc: `Watch the best videos about <b>${q}</b> on YouTube. Tutorials, reviews, documentaries, vlogs, and more from top creators. Millions of views and counting.`,
+    seed: 'yt' + q.length, url: q + ' youtube'
+  });
+
+  // Shopping/comparison
+  results.push({
+    title: `${qCap} - Best Deals & Reviews | Amazon.com`,
+    displayUrl: `www.amazon.com › s › k=${encodeURIComponent(q)}`,
+    desc: `Explore the best <b>${q}</b> products on Amazon. Read customer reviews, compare prices, check ratings, and find exclusive deals with fast shipping options available.`,
+    seed: 'amz' + q.length, url: q + ' amazon'
+  });
+
+  return results;
+}
+
+function generateRelatedSearches(q) {
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const qCap = cap(q);
+  const related = [
+    `${qCap} examples`,
+    `${qCap} for beginners`,
+    `${qCap} vs alternatives`,
+    `how to use ${q}`,
+    `${qCap} best practices`,
+    `${qCap} 2024`,
+    `${qCap} free`,
+    `${qCap} tutorial`,
+  ];
+  // Shuffle and pick 6
+  return related.sort(() => Math.random() - 0.5).slice(0, 6);
+}
+
+function edgeBack(wid) {
+  const es = edgeStates.get(wid); if (!es || es.historyIndex <= 0) return;
+  es.historyIndex--;
+  const query = es.history[es.historyIndex];
+  es.currentQuery = query;
+
+  const content = document.getElementById(`edge-content-${wid}`);
+  if (!content) return;
+  content.innerHTML = `<div class="edge-loading"><div class="edge-loading-spinner"></div><span>Loading...</span></div>`;
+
+  const urlBar = document.getElementById(`edge-url-${wid}`);
+  if (urlBar) urlBar.value = query;
+  const tab = document.getElementById(`edge-tab-${wid}`);
+  if (tab) tab.querySelector('span').textContent = query.length > 25 ? query.slice(0,25)+'...' : query;
+  const win = state.windows.find(w => w.id === wid);
+  if (win) win.title = `${query} - Microsoft Edge`;
+  const titleEl = document.querySelector(`#window-${wid} .window-title`);
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-edge" style="color:#0078d4;"></i>${query} - Microsoft Edge`;
+
+  updateEdgeNav(wid);
+
+  setTimeout(() => {
+    if (!document.getElementById(`edge-content-${wid}`)) return;
+    renderEdgeResults(query, wid);
+  }, 400);
+}
+
+function edgeFwd(wid) {
+  const es = edgeStates.get(wid); if (!es || es.historyIndex >= es.history.length - 1) return;
+  es.historyIndex++;
+  const query = es.history[es.historyIndex];
+  es.currentQuery = query;
+
+  const content = document.getElementById(`edge-content-${wid}`);
+  if (!content) return;
+  content.innerHTML = `<div class="edge-loading"><div class="edge-loading-spinner"></div><span>Loading...</span></div>`;
+
+  const urlBar = document.getElementById(`edge-url-${wid}`);
+  if (urlBar) urlBar.value = query;
+  const tab = document.getElementById(`edge-tab-${wid}`);
+  if (tab) tab.querySelector('span').textContent = query.length > 25 ? query.slice(0,25)+'...' : query;
+  updateEdgeNav(wid);
+
+  setTimeout(() => {
+    if (!document.getElementById(`edge-content-${wid}`)) return;
+    renderEdgeResults(query, wid);
+  }, 400);
+}
+
+function edgeReload(wid) {
+  const es = edgeStates.get(wid); if (!es) return;
+  const content = document.getElementById(`edge-content-${wid}`);
+  if (!content) return;
+  content.innerHTML = `<div class="edge-loading"><div class="edge-loading-spinner"></div><span>Loading...</span></div>`;
+  setTimeout(() => {
+    if (!document.getElementById(`edge-content-${wid}`)) return;
+    if (es.currentView === 'results' && es.currentQuery) {
+      renderEdgeResults(es.currentQuery, wid);
+    } else {
+      // Go back to new tab
+      content.innerHTML = `<div class="edge-newtab-page">
+        <div style="font-size:36px;font-weight:200;color:#fff;margin-bottom:28px;">Microsoft Bing</div>
+        <div class="edge-search-big"><i class="fas fa-search"></i>
+          <input type="text" placeholder="Search the web" onkeydown="if(event.key==='Enter')edgeSearch(this.value,${wid})"></div>
+        <div class="edge-quick-links">
+          ${['YouTube','GitHub','Reddit','Twitter','Wikipedia','Amazon'].map((n,i)=>
+            `<div class="edge-quick-link" onclick="edgeSearch('${n.toLowerCase()}',${wid})"><img src="https://picsum.photos/seed/ql${i}/32/32.jpg" alt=""><span>${n}</span></div>`).join('')}
+        </div></div>`;
+    }
+  }, 500);
+}
+
+function updateEdgeNav(wid) {
+  const es = edgeStates.get(wid); if (!es) return;
+  const back = document.getElementById(`edge-back-${wid}`);
+  const fwd = document.getElementById(`edge-fwd-${wid}`);
+  if (back) back.disabled = es.historyIndex <= 0;
+  if (fwd) fwd.disabled = es.historyIndex >= es.history.length - 1;
+}
+
+/* ==========================================
+   REMAINING STORE APPS
+   ========================================== */
+function openWeather() {
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],icons=['fa-sun','fa-cloud-sun','fa-cloud','fa-cloud-rain','fa-cloud-sun','fa-sun','fa-sun'],temps=[22,19,17,15,20,24,25];
+  createWindow('weather','Weather','fa-cloud-sun','#4fc3f7',600,560,
+    `<div class="weather-app"><div class="weather-main"><div class="weather-icon"><i class="fas fa-cloud-sun"></i></div><div class="weather-temp">19°</div><div class="weather-desc">Partly Cloudy</div><div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:4px;">San Francisco, CA</div></div>
+    <div class="weather-details">${['Humidity|72%','Wind|12 km/h','UV Index|3 Low','Visibility|16 km','Pressure|1013 hPa','Feels Like|17°'].map(d=>{const[a,b]=d.split('|');return`<div class="weather-detail-card"><div class="label">${a}</div><div class="value">${b}</div></div>`;}).join('')}</div>
+    <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:12px;">7-Day Forecast</div>
+    <div class="weather-forecast">${days.map((d,i)=>`<div class="forecast-day"><div class="day">${d}</div><i class="fas ${icons[i]}"></i><div class="temp">${temps[i]}°</div></div>`).join('')}</div></div>`);
+}
+function openPhotos() {
+  createWindow('photos','Photos','fa-image','#e91e63',700,500,
+    `<div class="photos-grid">${['nature','city','mountain','ocean','forest','sunset','sky','lake','desert','snow','flower','river'].map(s=>`<img src="https://picsum.photos/seed/${s}/300/300.jpg" alt="${s}" loading="lazy">`).join('')}</div>`);
+}
+function openMusicPlayer() {
+  createWindow('music','Music Player','fa-music','#9c27b0',380,560,
+    `<div class="music-app"><div class="music-art"><img src="https://picsum.photos/seed/albumart/200/200.jpg" alt="Album"></div>
+    <div class="music-info"><div class="title">Midnight Dreams</div><div class="artist">Luna Wave</div></div>
+    <div class="music-progress"><div class="music-bar" onclick="this.querySelector('.music-bar-fill').style.width=event.offsetX/this.offsetWidth*100+'%'"><div class="music-bar-fill"></div></div><div class="music-times"><span>1:24</span><span>3:47</span></div></div>
+    <div class="music-controls"><button class="music-ctrl"><i class="fas fa-shuffle"></i></button><button class="music-ctrl"><i class="fas fa-backward-step"></i></button><button class="music-ctrl play" onclick="this.querySelector('i').classList.toggle('fa-play');this.querySelector('i').classList.toggle('fa-pause');"><i class="fas fa-play"></i></button><button class="music-ctrl"><i class="fas fa-forward-step"></i></button><button class="music-ctrl"><i class="fas fa-repeat"></i></button></div></div>`);
+}
+function openPaint() {
+  const colors=['#000000','#ffffff','#ff0000','#ff6600','#ffcc00','#33cc33','#0099ff','#6633cc','#ff66cc','#996633','#888888','#00cccc'];
+  createWindow('paint','Paint','fa-palette','#ff9800',850,600,
+    `<div class="paint-toolbar"><button class="paint-tool active" id="paint-brush" onclick="setPaintTool('brush')"><i class="fas fa-paintbrush"></i></button><button class="paint-tool" id="paint-eraser" onclick="setPaintTool('eraser')"><i class="fas fa-eraser"></i></button><div style="width:1px;height:24px;background:var(--border);margin:0 4px;"></div>${colors.map((c,i)=>`<div class="paint-color ${i===0?'active':''}" style="background:${c};" onclick="selectPaintColor(this,'${c}')"></div>`).join('')}<div style="width:1px;height:24px;background:var(--border);margin:0 4px;"></div><input type="range" class="paint-size-slider" min="1" max="30" value="4" oninput="paintSize=this.value"><button class="paint-tool" onclick="clearPaintCanvas()" style="margin-left:auto;"><i class="fas fa-trash-can"></i></button></div><div class="paint-canvas-wrap"><canvas id="paint-canvas" width="800" height="500"></canvas></div>`);
+  setTimeout(initPaintCanvas,50);
+}
+let paintColor='#000000',paintTool='brush',paintSize=4,painting=false;
+function initPaintCanvas(){const c=document.getElementById('paint-canvas');if(!c)return;const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.lineCap='round';ctx.lineJoin='round';c.addEventListener('mousedown',e=>{painting=true;ctx.beginPath();ctx.moveTo(e.offsetX,e.offsetY);});c.addEventListener('mousemove',e=>{if(!painting)return;ctx.strokeStyle=paintTool==='eraser'?'#ffffff':paintColor;ctx.lineWidth=paintTool==='eraser'?paintSize*3:paintSize;ctx.lineTo(e.offsetX,e.offsetY);ctx.stroke();});c.addEventListener('mouseup',()=>painting=false);c.addEventListener('mouseleave',()=>painting=false);}
+function selectPaintColor(el,c){el.parentElement.querySelectorAll('.paint-color').forEach(x=>x.classList.remove('active'));el.classList.add('active');paintColor=c;}
+function setPaintTool(t){paintTool=t;document.querySelectorAll('#paint-brush,#paint-eraser').forEach(b=>b.classList.remove('active'));document.getElementById(`paint-${t}`)?.classList.add('active');}
+function clearPaintCanvas(){const c=document.getElementById('paint-canvas');if(!c)return;c.getContext('2d').fillStyle='#ffffff';c.getContext('2d').fillRect(0,0,c.width,c.height);}
+function openClockApp(){createWindow('clock_app','Clock','fa-clock','#00bcd4',500,400,`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0d2137;"><div style="font-size:64px;color:#fff;font-weight:200;" id="clock-display">${new Date().toLocaleTimeString()}</div><div style="font-size:14px;color:#888;margin-top:8px;">${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div></div>`);const iv=setInterval(()=>{const d=document.getElementById('clock-display');if(d)d.textContent=new Date().toLocaleTimeString();else clearInterval(iv);},1000);}
+function openMapsApp(){createWindow('maps','Maps','fa-map-location-dot','#4caf50',700,500,`<div style="height:100%;background:linear-gradient(135deg,#1a2a1a,#2a3a2a);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;"><i class="fas fa-map-location-dot" style="font-size:64px;color:#4caf50;opacity:0.3;"></i><div style="color:#888;font-size:14px;">Map data loading...</div></div>`);}
+function openCameraApp(){createWindow('camera','Camera','fa-camera','#607d8b',600,450,`<div style="height:100%;background:#111;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;"><i class="fas fa-video" style="font-size:48px;color:#555;"></i><div style="color:#888;font-size:14px;">No camera detected</div></div>`);}
+function openNewsApp(){const articles=[{t:'Technology Advances in AI Reshape Industry',s:'Tech Daily',d:'2h ago'},{t:'Global Climate Summit Reaches New Agreement',s:'World News',d:'4h ago'},{t:'Space Agency Announces Mars Mission',s:'Science Today',d:'5h ago'},{t:'Renewable Energy Breakthrough',s:'Green Tech',d:'6h ago'},{t:'Stock Markets Rally on Positive Data',s:'Finance Hub',d:'8h ago'}];createWindow('news','News','fa-newspaper','#ff5722',550,520,`<div style="padding:20px;overflow-y:auto;height:100%;"><h2 style="color:#fff;font-size:22px;font-weight:600;margin-bottom:20px;">Top Stories</h2>${articles.map(a=>`<div style="padding:16px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'"><div style="font-size:15px;color:#eee;font-weight:500;margin-bottom:6px;">${a.t}</div><div style="font-size:12px;color:#777;">${a.s} · ${a.d}</div></div>`).join('')}</div>`);}
+function openTodoApp(){createWindow('todo','To Do','fa-list-check','#2196f3',480,520,`<div style="padding:20px;height:100%;display:flex;flex-direction:column;"><h2 style="color:#fff;font-size:22px;font-weight:600;margin-bottom:16px;">My Tasks</h2><div style="display:flex;gap:8px;margin-bottom:16px;"><input type="text" id="todo-input" placeholder="Add a task..." style="flex:1;padding:10px 16px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:#fff;font-size:14px;outline:none;font-family:inherit;" onkeydown="if(event.key==='Enter')addTodoItem()"><button onclick="addTodoItem()" style="padding:10px 20px;border:none;background:var(--accent-dark);color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;">Add</button></div><div id="todo-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">${['Complete project','Buy groceries','Schedule meeting','Review code','Update docs'].map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;cursor:pointer;" onclick="this.style.opacity=this.style.opacity==='0.4'?'1':'0.4';this.querySelector('i').classList.toggle('fa-square-check');this.querySelector('i').classList.toggle('fa-square')"><i class="far fa-square" style="color:var(--accent);font-size:16px;"></i><span style="color:#ddd;font-size:14px;">${t}</span></div>`).join('')}</div></div>`);}
+function addTodoItem(){const i=document.getElementById('todo-input');if(!i||!i.value.trim())return;const l=document.getElementById('todo-list');const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;cursor:pointer;';d.onclick=function(){this.style.opacity=this.style.opacity==='0.4'?'1':'0.4';this.querySelector('i').classList.toggle('fa-square-check');this.querySelector('i').classList.toggle('fa-square');};d.innerHTML=`<i class="far fa-square" style="color:var(--accent);font-size:16px;"></i><span style="color:#ddd;font-size:14px;">${i.value.trim()}</span>`;l.prepend(d);i.value='';}
+function openVideosApp(){createWindow('videos','Movies & TV','fa-film','#e040fb',650,520,`<div style="padding:20px;overflow-y:auto;height:100%;"><h2 style="color:#fff;font-size:22px;font-weight:600;margin-bottom:20px;">Movies & TV</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;">${['Adventure','Sci-Fi','Drama','Comedy','Thriller','Action'].map((g,i)=>`<div style="border-radius:10px;overflow:hidden;cursor:pointer;transition:transform 0.15s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''"><img src="https://picsum.photos/seed/movie${i}/180/260.jpg" style="width:100%;height:200px;object-fit:cover;display:block;"><div style="padding:10px;background:rgba(255,255,255,0.04);"><div style="font-size:13px;color:#eee;font-weight:500;">The Great ${g}</div><div style="font-size:11px;color:#777;margin-top:2px;">${g} · 2024</div></div></div>`).join('')}</div></div>`);}
+function openSpotifyApp(){const tracks=['Bohemian Rhapsody','Blinding Lights','Shape of You','Starboy','Levitating','Watermelon Sugar','Bad Guy','Dance Monkey'];createWindow('spotify','Spotify','fa-spotify','#1db954',800,540,`<div style="display:flex;height:100%;background:#121212;"><div style="width:200px;padding:16px;border-right:1px solid rgba(255,255,255,0.06);"><div style="font-size:14px;color:#fff;font-weight:600;margin-bottom:16px;"><i class="fab fa-spotify" style="color:#1db954;"></i> Spotify</div>${['Home','Search','Library'].map((l,i)=>`<div style="padding:8px 12px;border-radius:6px;color:${i===0?'#fff':'#888'};font-size:13px;cursor:pointer;margin-bottom:2px;${i===0?'background:rgba(255,255,255,0.1);':''}"><i class="fas ${['fa-house','fa-magnifying-glass','fa-book'][i]}" style="width:20px;margin-right:8px;"></i>${l}</div>`).join('')}</div><div style="flex:1;overflow-y:auto;padding:24px;"><div style="font-size:24px;color:#fff;font-weight:600;margin-bottom:20px;">Good Evening</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:24px;">${['Liked Songs','Discover Weekly','Chill Vibes','Daily Mix'].map((p,i)=>`<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.06);border-radius:6px;padding:8px;cursor:pointer;"><img src="https://picsum.photos/seed/pl${i}/48/48.jpg" style="width:48px;height:48px;border-radius:4px;"><span style="color:#fff;font-size:13px;font-weight:500;">${p}</span></div>`).join('')}</div><div style="font-size:18px;color:#fff;font-weight:600;margin-bottom:12px;">Top Tracks</div>${tracks.map((t,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background=''"><span style="color:#555;font-size:14px;width:20px;text-align:right;">${i+1}</span><img src="https://picsum.photos/seed/tr${i}/40/40.jpg" style="width:40px;height:40px;border-radius:4px;"><div style="flex:1;"><div style="color:#fff;font-size:14px;">${t}</div><div style="color:#777;font-size:12px;">Artist ${i+1}</div></div></div>`).join('')}</div></div></div>`);}
+function openDiscordApp(){createWindow('discord','Discord','fa-discord','#5865f2',800,520,`<div style="display:flex;height:100%;background:#313338;"><div style="width:60px;background:#1e1f22;display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px;"><div style="width:42px;height:42px;border-radius:50%;background:#5865f2;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="fab fa-discord" style="color:#fff;font-size:20px;"></i></div><div style="width:32px;height:2px;background:#444;margin-bottom:4px;"></div>${['General','Gaming','Music','Dev'].map((s,i)=>`<div style="width:42px;height:42px;border-radius:50%;background:${i===0?'#5865f2':'#3f4147'};display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#ddd;font-weight:600;transition:border-radius 0.2s;" onmouseover="this.style.borderRadius='12px'" onmouseout="this.style.borderRadius='50%'">${s[0]}</div>`).join('')}</div><div style="width:200px;background:#2b2d31;padding:12px;"><div style="padding:8px;border-radius:6px;background:rgba(255,255,255,0.04);color:#888;font-size:13px;margin-bottom:12px;">Find or start a conversation</div><div style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:6px;">Channels</div>${['general','chat','memes','voice-chat'].map(c=>`<div style="padding:6px 8px;border-radius:4px;color:#aaa;font-size:14px;cursor:pointer;" onmouseover="this.style.background='rgba(255,255,255,0.04)'" onmouseout="this.style.background=''"><i class="fas fa-hashtag" style="margin-right:6px;font-size:12px;"></i>${c}</div>`).join('')}</div><div style="flex:1;display:flex;flex-direction:column;"><div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:15px;color:#fff;font-weight:600;"><i class="fas fa-hashtag" style="margin-right:8px;color:#888;"></i>general</div><div style="flex:1;padding:16px;overflow-y:auto;">${['Welcome to the server!','Has anyone tried the new game?','Just finished a project','Who wants to play tonight?'].map((m,i)=>`<div style="display:flex;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;border-radius:50%;background:${['#e91e63','#2196f3','#4caf50','#ff9800'][i]};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:#fff;">${String.fromCharCode(65+i)}</div><div><div style="font-size:14px;"><span style="color:#fff;font-weight:600;">User${i+1}</span> <span style="color:#666;font-size:11px;">Today</span></div><div style="color:#ddd;font-size:14px;margin-top:4px;">${m}</div></div></div>`).join('')}</div><div style="padding:12px 16px;"><input type="text" placeholder="Message #general" style="width:100%;padding:10px 14px;background:#383a40;border:none;border-radius:8px;color:#ddd;font-size:14px;outline:none;font-family:inherit;"></div></div></div>`);}
+
+/* ---- Global Events ---- */
+document.addEventListener('click', e => { if (state.startOpen && !e.target.closest('#start-menu') && !e.target.closest('.taskbar-btn')) closeStartMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeStartMenu(); hideCtx(); } });
+
+/* ---- Init ---- */
+renderDesktopIcons(); renderPinnedApps(); renderRecommended(); renderTaskbar();
+</script>
+</body>
+</html>
+<html>
+  <body>
+    Content goes here!
+  </body>
+</html>
+  
